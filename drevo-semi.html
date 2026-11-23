@@ -52,8 +52,23 @@
         #sidePanel > div { background: var(--card) !important; border-color: var(--rule) !important; }
         #sidePanel h3 { font-family: var(--serif); font-size: 1.25rem; }
         .rel-link { font: inherit; background: none; border: 0; padding: 2px 0; cursor: pointer; }
-        .fan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 40px; align-items: center; }
+        .fan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 40px; align-items: start; }
         @media (max-width: 860px) { .fan { grid-template-columns: 1fr; } }
+        .fan-diagram { min-width: 0; }
+        .fan-svg { display: block; width: 100%; height: auto; overflow: visible; }
+        .fan-cell { cursor: pointer; outline: none; }
+        .fan-cell path { stroke: var(--paper); stroke-width: 1.4; transition: filter .16s ease, stroke-width .16s ease, opacity .16s ease; }
+        .fan-cell:hover path, .fan-cell:focus path, .fan-cell.is-active path { filter: brightness(.94) saturate(1.2); stroke: var(--ink); stroke-width: 2.5; }
+        .fan-label { pointer-events: none; fill: var(--ink); font-family: var(--sans); font-size: 11px; text-anchor: middle; }
+        .fan-label.is-strong { font-family: var(--serif); font-size: 14px; font-weight: 700; }
+        .fan-center { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+        .fan-center-name { fill: var(--ink); font-family: var(--serif); font-size: 16px; font-weight: 700; text-anchor: middle; }
+        .fan-center-meta { fill: var(--ink-soft); font-family: var(--sans); font-size: 11px; text-anchor: middle; }
+        .fan-details { min-height: 10rem; margin-top: 18px; padding: 18px 20px; border-top: 4px solid var(--stamp); border-radius: 6px; background: var(--paper); }
+        .fan-details .fan-kicker { margin: 0; color: var(--ink-faint); font-size: .85rem; }
+        .fan-details h3 { min-height: 3.5em; margin: .1rem 0 .25rem; font-family: var(--serif); font-size: 1.35rem; line-height: 1.3; }
+        .fan-details p { margin: 0; color: var(--ink-soft); font-size: .94rem; line-height: 1.55; }
+        @media (max-width: 520px) { .fan-label { font-size: 8px; } .fan-label.is-strong { font-size: 10px; } .fan-center-name { font-size: 11px; } .fan-center-meta { font-size: 8px; } }
     </style>
 </head>
 <body>
@@ -147,12 +162,10 @@
                 <div class="prose-page">
                     <h2 style="margin-top:0">Круговая схема предков</h2>
                     <p>Четыре поколения предков Тимофеева Юрия Викторовича: в центре — он сам, дальше по кругу родители, бабушки и дедушки, прабабушки и прадедушки.</p>
-                    <p>Голубым отмечены мужчины, красным — женщины. Верхняя половина круга — линия отца, нижняя — линия мамы.</p>
-                    <p><a href="assets/img/fan-chart.png" target="_blank" rel="noopener">Открыть схему крупно</a></p>
+                    <p>Фиолетовая половина — линия отца, зелёная — линия мамы. Наведите курсор или перейдите к ячейке клавишей Tab, чтобы увидеть сведения; на телефоне достаточно коснуться ячейки.</p>
+                    <div id="fanDetails" class="fan-details" aria-live="polite"><p class="fan-kicker">Интерактивная схема</p><h3>Выберите ячейку</h3><p>Здесь появятся имя, годы жизни и степень родства.</p></div>
                 </div>
-                <a href="assets/img/fan-chart.png" target="_blank" rel="noopener">
-                    <img src="assets/img/fan-chart.png" alt="Круговая схема предков Тимофеева Юрия Викторовича: родители, бабушки и дедушки, прабабушки и прадедушки" width="1200" height="1200" loading="lazy" style="display:block;width:100%;height:auto">
-                </a>
+                <div class="fan-diagram"><svg id="fanChart" class="fan-svg" viewBox="0 0 620 620" role="group" aria-label="Интерактивная круговая схема предков Тимофеева Юрия Викторовича"></svg></div>
             </div>
         </section>
         </div>
@@ -699,6 +712,81 @@
             resetViewBtn.addEventListener('click', resetView);
             toParentBtn.addEventListener('click', () => { const p = nearestRelative('parent'); if (p) focusNode(p); });
             toChildBtn.addEventListener('click', () => { const c = nearestRelative('child'); if (c) focusNode(c); });
+
+            const fanChart = document.getElementById('fanChart');
+            const fanDetails = document.getElementById('fanDetails');
+            const fanGenerations = [
+                [{ name: 'Тимофеев Юрий Викторович', years: '02.04.1977', relation: 'Центр схемы', line: 'center' }],
+                [
+                    { name: 'Тимофеев Виктор Андреевич', years: '1949–2013', relation: 'Отец', line: 'father' },
+                    { name: 'Тимофеева (Воронцова) Людмила Викторовна', years: 'р. 1950', relation: 'Мать', line: 'mother' }
+                ],
+                [
+                    { name: 'Тимофеев Андрей Яковлевич', years: '1925–1969', relation: 'Дедушка', line: 'father' },
+                    { name: 'Тимофеева (Усачева) Валентина Николаевна', years: '1925–2004', relation: 'Бабушка', line: 'father' },
+                    { name: 'Воронцов Виктор Иванович', years: '1925–1987', relation: 'Дедушка', line: 'mother' },
+                    { name: 'Воронцова (Чекмарева) Нина Ивановна', years: '1931–2001', relation: 'Бабушка', line: 'mother' }
+                ],
+                [
+                    { name: 'Тимофеев Яков Осипович', years: '1887–1967', relation: 'Прадедушка', line: 'father' }, { name: 'Тимофеева (Лопатина) Матрона Сергеевна', years: '1887–1926', relation: 'Прабабушка', line: 'father' },
+                    { name: 'Усачев Николай Сергеевич', years: '1897–1948', relation: 'Прадедушка', line: 'father' }, { name: 'Усачева (Волкова) Варвара Кузьминична', years: '1897–1973', relation: 'Прабабушка', line: 'father' },
+                    { name: 'Воронцов Иван Михайлович', years: '1886–1953', relation: 'Прадедушка', line: 'mother' }, { name: 'Воронцова (Галяева) Елена Васильевна', years: '1886–1956', relation: 'Прабабушка', line: 'mother' },
+                    { name: 'Чекмарев Иван Алексеевич', years: '1892–1961', relation: 'Прадедушка', line: 'mother' }, { name: 'Чекмарева (Носова) Аграфена Ильинична', years: '1896–1989', relation: 'Прабабушка', line: 'mother' }
+                ],
+                [
+                    { name: 'Тимофеев Осип Тимофеевич', years: 'ок. 1863 — ?', relation: 'Прапрадедушка', line: 'father' }, { name: 'Тимофеева (Грязнова) Дарья Федоровна', years: '1862 — ?', relation: 'Прапрабабушка', line: 'father' },
+                    { name: 'Лопатин Сергей Илларионович', years: '1864 — ?', relation: 'Прапрадедушка', line: 'father' }, { name: 'Лопатина Александра Ивановна', years: '1865 — ?', relation: 'Прапрабабушка', line: 'father' },
+                    { name: 'Усачев Сергей Михайлович', years: '1874 — ?', relation: 'Прапрадедушка', line: 'father' }, { name: 'Усачева (Анисимова) Пелагея Анисимовна', years: '1873–1947', relation: 'Прапрабабушка', line: 'father' },
+                    { name: 'Волков Кузьма Якимович', years: '1870 — ?', relation: 'Прапрадедушка', line: 'father' }, { name: 'Волкова (Хренова) Елена Абрамовна', years: '1877–1952', relation: 'Прапрабабушка', line: 'father' },
+                    { name: 'Воронцов Михаил Федорович', years: '1860 — ?', relation: 'Прапрадедушка', line: 'mother' }, { name: 'Воронцова Прасковья Ивановна', years: 'ок. 1861–1898', relation: 'Прапрабабушка', line: 'mother' },
+                    { name: 'Галяев Василий Егорович', years: '?–1925', relation: 'Прапрадедушка', line: 'mother' }, { name: 'Галяева (Горынина) Анна Никитична', years: 'годы не указаны', relation: 'Прапрабабушка', line: 'mother' },
+                    { name: 'Чекмарев Алексей Алексеевич', years: 'годы не указаны', relation: 'Прапрадедушка', line: 'mother' }, { name: 'Чекмарева Александра Григорьевна', years: '1892 — ?', relation: 'Прапрабабушка', line: 'mother' },
+                    { name: 'Носов Илья Александрович', years: 'ок. 1871–1950', relation: 'Прапрадедушка', line: 'mother' }, { name: 'Носова Фёкла Петровна', years: 'ок. 1871 — до 1935', relation: 'Прапрабабушка', line: 'mother' }
+                ]
+            ];
+            function renderFanChart() {
+                if (!fanChart || !fanDetails) return;
+                const ns = 'http://www.w3.org/2000/svg', cx = 310, cy = 310;
+                const colors = { father: ['#DDD5EA', '#D1C5DE'], mother: ['#D7E5D5', '#C9DBC5'] };
+                const radii = [[0, 72], [72, 142], [142, 210], [210, 270], [270, 308]];
+                const point = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+                const sector = (r0, r1, a0, a1) => {
+                    const p0 = point(r1, a0), p1 = point(r1, a1), p2 = point(r0, a1), p3 = point(r0, a0);
+                    const large = a1 - a0 > Math.PI ? 1 : 0;
+                    return `M ${p0[0]} ${p0[1]} A ${r1} ${r1} 0 ${large} 1 ${p1[0]} ${p1[1]} L ${p2[0]} ${p2[1]} A ${r0} ${r0} 0 ${large} 0 ${p3[0]} ${p3[1]} Z`;
+                };
+                const el = (tag, attrs = {}) => { const n = document.createElementNS(ns, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
+                const detail = (person) => {
+                    fanChart.querySelectorAll('.fan-cell').forEach((cell) => cell.classList.toggle('is-active', cell.dataset.name === person.name));
+                    fanDetails.replaceChildren();
+                    const k = document.createElement('p'), h = document.createElement('h3'), p = document.createElement('p');
+                    k.className = 'fan-kicker'; k.textContent = person.relation;
+                    h.textContent = person.name; p.textContent = person.years;
+                    fanDetails.append(k, h, p);
+                };
+                fanChart.replaceChildren();
+                fanGenerations.slice(1).forEach((generation, gi) => generation.forEach((person, i) => {
+                    const count = generation.length, a0 = -Math.PI / 2 + i * (Math.PI * 2 / count), a1 = -Math.PI / 2 + (i + 1) * (Math.PI * 2 / count);
+                    const group = el('g', { class: 'fan-cell', tabindex: '0', role: 'button', 'aria-label': `${person.name}, ${person.years}, ${person.relation}` });
+                    group.dataset.name = person.name;
+                    group.append(el('path', { d: sector(radii[gi + 1][0], radii[gi + 1][1], a0, a1), fill: colors[person.line][gi % 2] }));
+                    const mid = (a0 + a1) / 2, radius = (radii[gi + 1][0] + radii[gi + 1][1]) / 2, pos = point(radius, mid);
+                    const label = el('text', { x: pos[0], y: pos[1] - 3, class: gi < 2 ? 'fan-label is-strong' : 'fan-label' });
+                    const surname = person.name.split(' ')[0], years = person.years.replace('годы не указаны', '');
+                    const line1 = el('tspan', { x: pos[0], dy: '0' }); line1.textContent = surname;
+                    const line2 = el('tspan', { x: pos[0], dy: '1.15em' }); line2.textContent = years;
+                    label.append(line1, line2); group.append(label);
+                    group.addEventListener('mouseenter', () => detail(person)); group.addEventListener('focus', () => detail(person)); group.addEventListener('click', () => detail(person));
+                    fanChart.append(group);
+                }));
+                const root = fanGenerations[0][0];
+                fanChart.append(el('circle', { cx, cy, r: radii[0][1], class: 'fan-center' }));
+                const title = el('text', { x: cx, y: cy - 8, class: 'fan-center-name' });
+                root.name.split(' ').forEach((part, index) => { const row = el('tspan', { x: cx, dy: index ? '1.1em' : '0' }); row.textContent = part; title.append(row); });
+                const meta = el('text', { x: cx, y: cy + 36, class: 'fan-center-meta' }); meta.textContent = root.years;
+                fanChart.append(title, meta);
+            }
+            renderFanChart();
 
             hideSidePanel();
         });
