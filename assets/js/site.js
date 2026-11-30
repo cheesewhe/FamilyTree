@@ -24,7 +24,7 @@ const SECTIONS = [
     desc: 'Главы будущей книги о том, как искать предков: опрос родных, архивы, метрические книги.' },
   { href: 'dokumenty-i-arhivy.html', title: 'Документы и архивы', nav: 'Документы', icon: 'fa-box-archive', size: 'small' },
   { href: 'karta-obitaniya-predkov.html', title: 'Карта предков', nav: 'Карта', icon: 'fa-map-location-dot', size: 'small', cardTitle: 'Карта обитания предков' },
-  { href: 'k-80-letiyu-pobedy.html', title: 'К 80-летию Победы', nav: 'Победа', icon: 'fa-star', size: 'small' },
+  { href: 'k-80-letiyu-pobedy.html', title: 'Бессмертный полк', icon: 'fa-star', size: 'small' },
   { href: 'dnk-genealogiya.html', title: 'ДНК-генеалогия', nav: 'ДНК', icon: 'fa-dna', size: 'small' },
   { href: 'blog-novosti.html', title: 'Блог', icon: 'fa-pen-nib', size: 'small', cardTitle: 'Блог и новости' }
 ];
